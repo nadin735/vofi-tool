@@ -1,8 +1,8 @@
 import React, { useRef, useState } from "react";
 import { t, tf, fmt, L, getLang } from "./i18n.js";
 import { gold, line, ink, muted, green, red, cream } from "./theme.js";
-import { BalanceChart } from "./VofiTool.jsx";
-import { summarize, runScenarios, SCENARIO_DEFAULTS } from "./core.js";
+import { BalanceChart, DEMO } from "./VofiTool.jsx";
+import { summarize, runScenarios, SCENARIO_DEFAULTS, buildResults, rankResults, emptyInputs } from "./core.js";
 import { analyse, conclusion, parameterRows, scenarioLabel, scenarioAssumption, signed, csvText, saveBlob, fileSlug, dateStamp, dateTimeText, downloadBlob, fmtRate } from "./report.js";
 import { readFileAsText } from "./fileImport.js";
 import { listPlans, renamePlan, duplicatePlan, deletePlan, exportBackup, importBackup, isPersistent } from "./store.js";
@@ -45,41 +45,51 @@ function Empty({ text, action, onAction }) {
 }
 
 // ---------- Home ----------
-export function Home({ go, plans, current, onStart, onDemo }) {
-  const h = new Date().getHours();
-  const hello = L(h < 11 ? "Good morning" : h < 18 ? "Hello" : "Good evening", h < 11 ? "Guten Morgen" : h < 18 ? "Guten Tag" : "Guten Abend");
+export function Home({ go, plans, current, onStart, onDemo, onDemoResults }) {
   const best = (p) => summarize(p.inputs, t);
-  const tiles = [
-    { to: "new", title: L("New calculation", "Neue Berechnung"), text: L("Enter rates, base payments and projects and compare them.", "Zinssätze, Basiszahlungen und Projekte eingeben und vergleichen."), state: null },
-    { to: "import", title: L("Upload data", "Daten hochladen"), text: L("Read a CSV, PDF or photo of a table into the calculation.", "CSV, PDF oder Foto einer Tabelle in die Berechnung einlesen."), state: L("Demo PDF to test", "Demo-PDF zum Testen") },
-    { to: "saved", title: L("My calculations", "Meine Berechnungen"), text: L("Open, rename, duplicate or delete saved plans.", "Gespeicherte Pläne öffnen, umbenennen, duplizieren oder löschen."), state: plans.length ? tf(L("{k} saved", "{k} gespeichert"), { k: plans.length }) : L("Nothing saved yet", "Noch nichts gespeichert") },
-    { to: "compare", title: L("Comparisons", "Vergleiche"), text: L("Put up to three saved plans side by side.", "Bis zu drei gespeicherte Pläne nebeneinander stellen."), state: plans.length >= 2 ? L("Ready", "Bereit") : L("Needs two saved plans", "Braucht zwei gespeicherte Pläne") },
-    { to: "results", title: L("Results", "Ergebnisse"), text: L("Best alternative, final balances, scenarios, PDF and print.", "Beste Alternative, Endkontostände, Szenarien, PDF und Druck."), state: current ? (current.name || L("Current calculation", "Aktuelle Berechnung")) : L("Calculate first", "Erst berechnen") },
-    { to: "help", title: L("Help", "Hilfe"), text: L("How to use the tool and what the key figures mean.", "Bedienung und Bedeutung der Kennzahlen."), state: null },
+  const dem = React.useMemo(() => {
+    const inp = { ...emptyInputs(DEMO.n), habenFlat: DEMO.habenFlat, sollFlat: DEMO.sollFlat, basePayments: DEMO.basePayments.slice(), creditLimit: DEMO.creditLimit, withdrawalFixed: DEMO.withdrawalFixed.slice(), projects: DEMO.projects.map((p) => ({ ...p, cashflows: p.cashflows.slice() })) };
+    const res = buildResults(inp, t);
+    const ranked = rankResults(res, DEMO.n);
+    return { res, ranked, n: DEMO.n };
+  }, [getLang()]);
+  const top = dem.ranked[0], base = dem.res.computed.find((c) => c.baseline);
+  const topFinal = top.balance[dem.n - 1], baseFinal = base.balance[dem.n - 1];
+  const links = [
+    ["new", L("New calculation", "Neue Berechnung")],
+    ["import", L("Upload data", "Daten hochladen")],
+    ["saved", plans.length ? tf(L("My calculations ({k})", "Meine Berechnungen ({k})"), { k: plans.length }) : L("My calculations", "Meine Berechnungen")],
+    ["compare", L("Comparisons", "Vergleiche")],
+    ["help", L("Help", "Hilfe")],
   ];
   return (
     <div>
-      <div style={{ ...box, background: cream, padding: "22px 20px", marginBottom: 20 }}>
-        <h1 style={{ fontSize: 26, margin: "0 0 6px" }}>{hello}</h1>
-        <p style={{ margin: "0 0 16px", color: muted, lineHeight: 1.55, maxWidth: 620 }}>
-          {L("Compare investment projects with the Complete Financial Plan (VOFI). Everything runs in your browser, nothing is uploaded.", "Vergleichen Sie Investitionsprojekte mit dem Vollständigen Finanzplan (VOFI). Alles läuft in Ihrem Browser, nichts wird hochgeladen.")}
-        </p>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <button type="button" onClick={onStart} style={btn(true, { padding: "12px 22px" })}>{L("Start new calculation", "Neue Berechnung starten")}</button>
+      <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 380px), 1fr))", gap: 28, alignItems: "center", padding: "18px 0 26px" }}>
+        <div>
+          <div style={{ ...label, color: gold, fontWeight: 600, marginBottom: 10 }}>{L("Complete Financial Plan", "Vollständiger Finanzplan")}</div>
+          <h1 style={{ fontSize: 40, lineHeight: 1.05, margin: "0 0 14px", fontWeight: 800 }}>{L("Which investment leaves you with the most money?", "Welche Investition lässt am Ende das meiste Geld übrig?")}</h1>
+          <p style={{ margin: "0 0 20px", color: muted, lineHeight: 1.55, maxWidth: 440 }}>
+            {L("Enter interest rates and cash flows. The VOFI shows the account balance for every option, year by year. Runs in your browser, nothing is uploaded.", "Zinsen und Zahlungen eingeben. Der VOFI zeigt den Kontostand jeder Option, Jahr für Jahr. Läuft in Ihrem Browser, nichts wird hochgeladen.")}
+          </p>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <button type="button" onClick={onDemoResults} style={btn(true, { padding: "12px 22px" })}>{L("See the demo result", "Demo Ergebnis ansehen")}</button>
+            <button type="button" onClick={onStart} style={btn(false, { padding: "12px 22px" })}>{L("Start new calculation", "Neue Berechnung starten")}</button>
+          </div>
         </div>
-      </div>
-
-      <h2 style={h2}>{L("What you can do", "Was Sie tun können")}</h2>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12, marginBottom: 24 }}>
-        {tiles.map((x) => (
-          <button key={x.to} type="button" onClick={() => go(x.to)} data-tile={x.to}
-            style={{ ...box, textAlign: "left", cursor: "pointer", font: "inherit", color: ink, display: "flex", flexDirection: "column", gap: 6, minHeight: 104 }}>
-            <span style={{ fontWeight: 700, fontSize: 16 }}>{x.title}</span>
-            <span style={{ color: muted, fontSize: 14, lineHeight: 1.45 }}>{x.text}</span>
-            {x.state && <span style={{ marginTop: "auto", color: gold, fontWeight: 600, fontSize: 13 }}>{x.state}</span>}
-          </button>
+        <div>
+          <div style={{ display: "flex", gap: 22, alignItems: "baseline", flexWrap: "wrap", marginBottom: 8 }}>
+            <div><div style={label}>{L("Best option (demo)", "Beste Option (Demo)")}</div><div style={{ fontWeight: 700, fontSize: 18 }}>{top.name}</div></div>
+            <div><div style={label}>{L("Final balance", "Endkontostand")}</div><div className="num" style={{ fontWeight: 600, fontSize: 24, color: green }}>{fmt(topFinal)}</div></div>
+            <div><div style={label}>{L("Do nothing", "Nichts tun")}</div><div className="num" style={{ fontSize: 24, color: muted }}>{fmt(baseFinal)}</div></div>
+          </div>
+          <BalanceChart computed={dem.res.computed} n={dem.n} compact />
+        </div>
+      </section>
+      <nav style={{ display: "flex", flexWrap: "wrap", gap: "6px 22px", borderTop: `1px solid ${line}`, borderBottom: `1px solid ${line}`, padding: "12px 0", margin: "0 0 24px" }}>
+        {links.map(([to, text]) => (
+          <button key={to} type="button" onClick={() => go(to)} data-tile={to} style={{ background: "none", border: "none", padding: "4px 0", cursor: "pointer", font: "inherit", fontWeight: 600, color: ink, borderBottom: `2px solid ${gold}` }}>{text}</button>
         ))}
-      </div>
+      </nav>
 
       {plans.length > 0 && (
         <>

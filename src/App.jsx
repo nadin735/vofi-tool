@@ -81,7 +81,7 @@ export default function App() {
   ];
 
   return (
-    <div style={{ fontFamily: "system-ui, sans-serif", color: ink, maxWidth: 960, margin: "0 auto", padding: "0 16px 24px", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div style={{ fontFamily: "Plex, system-ui, sans-serif", color: ink, maxWidth: 960, margin: "0 auto", padding: "0 16px 24px", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <header className="no-print" style={{ paddingTop: 12 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
           <button type="button" onClick={() => go("home")} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 18, fontWeight: 700, color: ink, minHeight: 44 }}>
@@ -104,7 +104,7 @@ export default function App() {
         </nav>
       </header>
 
-      <section className="no-print" aria-label={L("Try with demo data", "Mit Demo-Daten testen")} style={{ marginTop: 14, padding: "12px 14px", border: `1px solid ${gold}`, borderRadius: 8, background: cream, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
+      {route !== "home" && <section className="no-print" aria-label={L("Try with demo data", "Mit Demo-Daten testen")} style={{ marginTop: 14, padding: "12px 14px", border: `1px solid ${gold}`, borderRadius: 8, background: cream, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ flex: "1 1 240px", minWidth: 0 }}>
           <div style={{ fontWeight: 700 }}>{L("Test with demo data", "Teste mit Demo-Daten")}</div>
           <div style={{ fontSize: 13, color: muted, lineHeight: 1.45 }}>{L("See a filled example with results, scenarios and PDF. No login, nothing is saved.", "Sieh dir ein ausgefülltes Beispiel mit Ergebnissen, Szenarien und PDF an. Ohne Anmeldung, nichts wird gespeichert.")}</div>
@@ -113,13 +113,13 @@ export default function App() {
           <button type="button" data-demo="results" onClick={demoResults} style={btn(true)}>{L("Load demo and show results", "Demo laden und Ergebnisse zeigen")}</button>
           <button type="button" data-demo="form" onClick={demo} style={btn(false)}>{L("Only fill the form", "Nur Formular füllen")}</button>
         </div>
-      </section>
+      </section>}
 
       <main style={{ flex: 1, paddingTop: 20 }}>
         {/* The calculator stays mounted so unsaved inputs survive a trip to another page. */}
         <VofiTool ref={calc} lang={lang} onLang={chooseLang} hidden={route !== "new"}
           onCalculated={setCurrent} onSave={onSave} onOpenResults={() => go("results")} />
-        {route === "home" && <Home go={go} plans={plans} current={current} onStart={startNew} onDemo={demo} />}
+        {route === "home" && <Home go={go} plans={plans} current={current} onStart={startNew} onDemo={demo} onDemoResults={demoResults} />}
         {route === "import" && <Upload go={go} calc={calc} />}
         {route === "saved" && <Saved plans={plans} go={go} onEdit={edit} onResults={showResults} flash={flash} />}
         {route === "compare" && <Compare plans={plans} go={go} />}

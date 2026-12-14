@@ -172,7 +172,7 @@ function buildReportText(n, ranked, computed, withdrawals) {
 
 // Line chart of the account balance per option. Plain SVG, no chart library.
 export const SERIES_COLORS = [gold, "#3F6FB0", green, "#8A5BB0", "#C0762B", "#2A8C94"];
-export function BalanceChart({ computed, n }) {
+export function BalanceChart({ computed, n, compact }) {
   const W = 720, H = 300, L = 64, R = 16, T = 16, B = 40;
   const all = computed.flatMap((r) => r.balance);
   let lo = Math.min(0, ...all), hi = Math.max(0, ...all);
@@ -191,7 +191,7 @@ export function BalanceChart({ computed, n }) {
     <div style={{ marginBottom: 20 }}>
       <div style={{ fontWeight: 600, marginBottom: 6 }}>{t("Account balance over time")}</div>
       <div style={{ overflowX: "auto" }}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary} style={{ width: "100%", minWidth: 560, height: "auto", display: "block", border: `1px solid ${line}`, borderRadius: 8, background: "#fff" }}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary} style={{ width: "100%", minWidth: compact ? 0 : 560, height: "auto", display: "block", border: `1px solid ${line}`, borderRadius: 8, background: "#fff" }}>
         {ticks.map((v, i) => (
           <g key={i}>
             <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={line} />
