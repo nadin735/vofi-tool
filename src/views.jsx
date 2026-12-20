@@ -395,11 +395,11 @@ export function Results({ current, go, onDemo, onPdf, pdfBusy, params, setParams
       {/* Final balances table */}
       <h2 style={h2}>{L("Final balances and differences", "Endkontostände und Unterschiede")}</h2>
       <div style={{ ...scroll, marginBottom: 20 }}>
-        <table style={{ width: "100%", minWidth: 520, borderCollapse: "collapse" }}>
+        <table style={{ width: "100%", minWidth: 680, borderCollapse: "collapse" }}>
           <thead>
             <tr style={{ borderBottom: `1px solid ${line}` }}>
               <th style={th()}>{t("Option")}</th><th style={th(true)}>{t("Final balance")}</th><th style={th(true)}>{t("vs. Do nothing")}</th>
-              <th style={th(true)}>{L("vs. best", "gegenüber Bester")}</th><th style={th(true)}>{t("Lowest balance")}</th><th style={th()}>{t("Status")}</th>
+              <th style={th(true)}>{L("vs. best", "gegenüber Bester")}</th><th style={th(true)}>{t("Lowest balance")}</th><th style={th(true)}>{L("NPV (at avg. deposit rate)", "Kapitalwert (zum mittl. Habenzins)")}</th><th style={th(true)}>{L("IRR", "Interner Zins")}</th><th style={th()}>{t("Status")}</th>
             </tr>
           </thead>
           <tbody>
@@ -410,6 +410,8 @@ export function Results({ current, go, onDemo, onPdf, pdfBusy, params, setParams
                 <td style={{ ...td(true), color: r.baseline || !r.feasible ? muted : diffBase(r) >= 0 ? green : red }}>{r.baseline || !r.feasible ? "–" : signed(diffBase(r))}</td>
                 <td style={{ ...td(true), color: muted }}>{r === best || !r.feasible || !best.feasible ? "–" : signed(r.balance[n - 1] - best.balance[n - 1])}</td>
                 <td style={{ ...td(true), color: r.lowestPoint < 0 ? red : ink }}>{fmt(r.lowestPoint)}</td>
+                <td style={td(true)}>{r.npv === null ? "–" : fmt(r.npv)}</td>
+                <td style={td(true)}>{r.irr === null || r.irr === undefined ? "–" : `${r.irr.toFixed(1)} %`}</td>
                 <td style={{ ...td(), color: r.feasible ? green : red }}>{r.feasible ? t("feasible") : `${t("credit limit exceeded")} (${fmt(r.lowestPoint)})`}</td>
               </tr>
             ))}

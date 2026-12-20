@@ -90,15 +90,19 @@ export async function buildPdf({ inputs, name, params }) {
 
   // ----- Results table -----
   h2(L("Results", "Ergebnisse"));
-  const rc = [{ w: 36 }, { w: 27, align: "right" }, { w: 36, align: "right" }, { w: 30, align: "right" }, { w: 49 }];
-  table(rc, [t("Option"), t("Final balance"), t("vs. Do nothing"), t("Lowest balance"), t("Status")],
+  const rc = [{ w: 30 }, { w: 24, align: "right" }, { w: 28, align: "right" }, { w: 26, align: "right" }, { w: 24, align: "right" }, { w: 16, align: "right" }, { w: 30 }];
+  table(rc, [t("Option"), t("Final balance"), t("vs. Do nothing"), t("Lowest balance"), L("NPV", "Kapitalwert"), L("IRR", "Int. Zins"), t("Status")],
     ranked.map((r) => [
       { s: r.name, b: r === best && r.feasible },
       r.feasible ? fmt(r.balance[n - 1]) : t("n/a"),
       { s: r.baseline || !r.feasible ? "-" : signed(r.balance[n - 1] - base.balance[n - 1]), c: r.baseline || !r.feasible ? muted : r.balance[n - 1] - base.balance[n - 1] >= 0 ? green : red },
       { s: fmt(r.lowestPoint), c: r.lowestPoint < 0 ? red : ink },
+      r.npv === null || r.npv === undefined ? "-" : fmt(r.npv),
+      r.irr === null || r.irr === undefined ? "-" : `${r.irr.toFixed(1)} %`,
       { s: r.feasible ? t("feasible") : t("credit limit exceeded"), c: r.feasible ? green : red },
     ]), { size: 8.5 });
+
+  font(8, "normal", muted); text(L("NPV is discounted at the average deposit rate. IRR is the rate at which the NPV is zero.", "Der Kapitalwert ist mit dem mittleren Habenzins abgezinst. Der interne Zins ist der Zins, bei dem der Kapitalwert null ist."), M, y + 3); y += 6;
 
   // ----- Chart (vector) -----
   const ch = 70;

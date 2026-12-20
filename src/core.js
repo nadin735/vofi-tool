@@ -33,6 +33,22 @@ export function computeAccountBalance(n, basePayments, withdrawals, cashflows, h
   return { balance, feasible, lowestPoint };
 }
 
+// Net present value and internal rate of return of one cash flow series (period 0 first).
+export function npv(ratePct, cf) {
+  const r = ratePct / 100;
+  return cf.reduce((sum, c, t) => sum + (Number(c) || 0) / Math.pow(1 + r, t), 0);
+}
+export function irr(cf) {
+  const f = (pct) => npv(pct, cf);
+  let lo = -90, hi = 1000;
+  if (f(lo) * f(hi) > 0) return null;
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    if (f(lo) * f(mid) <= 0) hi = mid; else lo = mid;
+  }
+  return (lo + hi) / 2;
+}
+
 // ---------- Input snapshot ----------
 // One plain object holds everything the form needs. It is what gets saved.
 export function emptyInputs(n = 5) {
@@ -86,6 +102,8 @@ export function buildResults(inp, tr = (s) => s) {
     baseline: !!p.baseline,
     cashflows: p.cashflows,
     ...computeAccountBalance(n, basePayments, withdrawals, p.cashflows, h, s, creditLimit),
+    npv: p.baseline ? null : npv(h.length ? h.reduce((a, b) => a + b, 0) / h.length : 0, resize(p.cashflows, n, 0).map(Number)),
+    irr: p.baseline ? null : irr(resize(p.cashflows, n, 0).map(Number)),
   }));
   return { withdrawals, computed, rates: { haben: h, soll: s } };
 }

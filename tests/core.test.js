@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { computeAccountBalance, buildResults, rankResults, validateInputs, emptyInputs, runScenarios, applyScenario, summarize } from "../src/core.js";
+import { computeAccountBalance, buildResults, rankResults, validateInputs, emptyInputs, runScenarios, applyScenario, summarize, npv, irr } from "../src/core.js";
 
 // Independent, straight-line version of the VOFI rule, written separately from core.js.
 function reference(n, base, wd, cf, hab, sol) {
@@ -76,5 +76,20 @@ describe("scenarios", () => {
   it("summarize returns null for incomplete inputs", () => {
     expect(summarize(emptyInputs(5))).toBeNull();
     expect(summarize(demo()).best).toBeTruthy();
+  });
+});
+
+describe("Kapitalwert und interner Zins", () => {
+  it("rechnet den Kapitalwert von Hand nach", () => {
+    // -100, dann 60 und 60 bei 10 Prozent: -100 + 60/1.1 + 60/1.21 = 4.1322314
+    expect(npv(10, [-100, 60, 60])).toBeCloseTo(4.1322314, 6);
+  });
+  it("findet den internen Zins, bei dem der Kapitalwert null ist", () => {
+    const r = irr([-100, 60, 60]);
+    expect(r).toBeCloseTo(13.0662, 3);
+    expect(npv(r, [-100, 60, 60])).toBeCloseTo(0, 6);
+  });
+  it("gibt null zurueck, wenn es keinen Vorzeichenwechsel gibt", () => {
+    expect(irr([100, 50, 20])).toBeNull();
   });
 });
