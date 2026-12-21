@@ -16,6 +16,7 @@ const initialLang = () => loadLang() || (typeof navigator !== "undefined" && /^d
 
 export default function App() {
   const [lang, setLangState] = useState(initialLang);
+  const [demoHidden, setDemoHidden] = useState(false);
   setLang(lang);
   const [route, setRoute] = useState(routeFromHash);
   const [current, setCurrent] = useState(null); // { id, name, inputs }: the last calculation
@@ -104,7 +105,7 @@ export default function App() {
         </nav>
       </header>
 
-      {route !== "home" && <section className="no-print" aria-label={L("Try with demo data", "Mit Demo-Daten testen")} style={{ marginTop: 14, padding: "12px 14px", border: `1px solid ${gold}`, borderRadius: 8, background: cream, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
+      {route !== "home" && !demoHidden && <section className="no-print" aria-label={L("Try with demo data", "Mit Demo-Daten testen")} style={{ marginTop: 14, padding: "12px 14px", border: `1px solid ${gold}`, borderRadius: 8, background: cream, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ flex: "1 1 240px", minWidth: 0 }}>
           <div style={{ fontWeight: 700 }}>{L("Test with demo data", "Teste mit Demo-Daten")}</div>
           <div style={{ fontSize: 13, color: muted, lineHeight: 1.45 }}>{L("See a filled example with results, scenarios and PDF. No login, nothing is saved.", "Sieh dir ein ausgefülltes Beispiel mit Ergebnissen, Szenarien und PDF an. Ohne Anmeldung, nichts wird gespeichert.")}</div>
@@ -112,6 +113,7 @@ export default function App() {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button type="button" data-demo="results" onClick={demoResults} style={btn(true)}>{L("Load demo and show results", "Demo laden und Ergebnisse zeigen")}</button>
           <button type="button" data-demo="form" onClick={demo} style={btn(false)}>{L("Only fill the form", "Nur Formular füllen")}</button>
+          <button type="button" onClick={() => setDemoHidden(true)} aria-label={L("Close demo banner", "Demo Hinweis schließen")} style={{ ...btn(false), minWidth: 44 }}>×</button>
         </div>
       </section>}
 

@@ -52,6 +52,8 @@ export const DE = {
  "Status": "Status",
  "Cash flow": "Zahlung",
  "Withdrawal": "Entnahme",
+ "Base payment": "Basiszahlung",
+ "Interest": "Zinsen",
  "Balance": "Kontostand",
  "Back": "Zurück",
  "Next": "Weiter",

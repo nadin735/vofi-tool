@@ -806,7 +806,7 @@ const VofiToolSimple = forwardRef(function VofiToolSimple({ lang, onLang, onCalc
               {ranked.map((r) => (
                 <tr key={r.name} style={{ borderBottom: `1px solid ${line}` }}>
                   <td style={{ padding: 8 }}>{r.name}</td>
-                  <td style={{ padding: 8, textAlign: "right" }}>{r.feasible ? fmt(r.balance[n - 1]) : t("n/a")}</td>
+                  <td style={{ padding: 8, textAlign: "right" }}>{r.feasible ? fmt(r.balance[n - 1]) + " €" : t("n/a")}</td>
                   <td style={{ padding: 8, textAlign: "right", color: r.baseline || !r.feasible ? muted : r.balance[n - 1] - baseline.balance[n - 1] >= 0 ? green : red }}>
                     {r.baseline || !r.feasible ? "–" : (r.balance[n - 1] - baseline.balance[n - 1] >= 0 ? "+" : "") + fmt(r.balance[n - 1] - baseline.balance[n - 1])}
                   </td>
@@ -832,18 +832,26 @@ const VofiToolSimple = forwardRef(function VofiToolSimple({ lang, onLang, onCalc
                     {r.balance.map((_, i) => <td key={i} style={{ padding: "2px 8px", textAlign: "right", color: muted }}>{i}</td>)}
                   </tr>
                   <tr>
+                    <td style={{ padding: "2px 8px" }}>{t("Base payment")}</td>
+                    {r.balance.map((_, i) => <td key={i} style={{ padding: "2px 8px", textAlign: "right" }}>{fmt(Number(basePayments[i]) || 0)} €</td>)}
+                  </tr>
+                  <tr>
                     <td style={{ padding: "2px 8px" }}>{t("Cash flow")}</td>
-                    {r.cashflows.map((v, i) => <td key={i} style={{ padding: "2px 8px", textAlign: "right" }}>{fmt(v)}</td>)}
+                    {r.cashflows.map((v, i) => <td key={i} style={{ padding: "2px 8px", textAlign: "right" }}>{fmt(Number(v) || 0)} €</td>)}
                   </tr>
                   <tr>
                     <td style={{ padding: "2px 8px" }}>{t("Withdrawal")}</td>
-                    {results.withdrawals.map((v, i) => <td key={i} style={{ padding: "2px 8px", textAlign: "right" }}>{fmt(v)}</td>)}
+                    {results.withdrawals.map((v, i) => <td key={i} style={{ padding: "2px 8px", textAlign: "right" }}>{fmt(Number(v) || 0)} €</td>)}
+                  </tr>
+                  <tr>
+                    <td style={{ padding: "2px 8px" }}>{t("Interest")}</td>
+                    {r.balance.map((v, i) => { const it = i === 0 ? 0 : v - r.balance[i - 1] - (Number(basePayments[i]) || 0) - (Number(r.cashflows[i]) || 0) + (Number(results.withdrawals[i]) || 0); return <td key={i} style={{ padding: "2px 8px", textAlign: "right", color: muted }}>{fmt(it)} €</td> })}
                   </tr>
                   <tr>
                     <td style={{ padding: "2px 8px", fontWeight: 600 }}>{t("Balance")}</td>
                     {r.balance.map((v, i) => (
                       <td key={i} style={{ padding: "2px 8px", textAlign: "right", color: v < 0 ? red : green, fontWeight: 600 }}>
-                        {fmt(v)}
+                        {fmt(v)} €
                       </td>
                     ))}
                   </tr>
