@@ -160,8 +160,10 @@ export async function buildPdf({ inputs, name, params }) {
       ensure(34);
       if (s === 0) { font(10, "bold", ink); text(r.name, M, y); y += 5; }
       table(cols, ["t", ...idx.map(String)], [
+        [t("Base payment"), ...idx.map((i) => fmt(Number(inputs.basePayments[i]) || 0))],
         [t("Cash flow"), ...idx.map((i) => fmt(Number(r.cashflows[i]) || 0))],
         [t("Withdrawal"), ...idx.map((i) => fmt(Number(results.withdrawals[i]) || 0))],
+        [t("Interest"), ...idx.map((i) => fmt(i === 0 ? 0 : r.balance[i] - r.balance[i - 1] - (Number(inputs.basePayments[i]) || 0) - (Number(r.cashflows[i]) || 0) + (Number(results.withdrawals[i]) || 0)))],
         [{ s: t("Balance"), b: true }, ...idx.map((i) => ({ s: fmt(r.balance[i]), b: true, c: r.balance[i] < 0 ? red : green }))],
       ], { size: 7.5, rh: 5.6 });
     }

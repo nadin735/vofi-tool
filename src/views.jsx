@@ -55,13 +55,6 @@ export function Home({ go, plans, current, onStart, onDemo, onDemoResults }) {
   }, [getLang()]);
   const top = dem.ranked[0], base = dem.res.computed.find((c) => c.baseline);
   const topFinal = top.balance[dem.n - 1], baseFinal = base.balance[dem.n - 1];
-  const links = [
-    ["new", L("New calculation", "Neue Berechnung")],
-    ["import", L("Upload data", "Daten hochladen")],
-    ["saved", plans.length ? tf(L("My calculations ({k})", "Meine Berechnungen ({k})"), { k: plans.length }) : L("My calculations", "Meine Berechnungen")],
-    ["compare", L("Comparisons", "Vergleiche")],
-    ["help", L("Help", "Hilfe")],
-  ];
   return (
     <div>
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 380px), 1fr))", gap: 28, alignItems: "center", padding: "18px 0 26px" }}>
@@ -77,7 +70,7 @@ export function Home({ go, plans, current, onStart, onDemo, onDemoResults }) {
           </div>
         </div>
         <div>
-          <div style={{ display: "flex", gap: 22, alignItems: "baseline", flexWrap: "wrap", marginBottom: 8 }}>
+          <div style={{ display: "flex", gap: 16, alignItems: "baseline", flexWrap: "wrap", marginBottom: 8 }}>
             <div><div style={label}>{L("Best option (demo)", "Beste Option (Demo)")}</div><div style={{ fontWeight: 700, fontSize: 18 }}>{top.name}</div></div>
             <div><div style={label}>{L("Final balance", "Endkontostand")}</div><div className="num" style={{ fontWeight: 600, fontSize: 24, color: green }}>{fmt(topFinal)}</div></div>
             <div><div style={label}>{L("Do nothing", "Nichts tun")}</div><div className="num" style={{ fontSize: 24, color: muted }}>{fmt(baseFinal)}</div></div>
@@ -85,12 +78,6 @@ export function Home({ go, plans, current, onStart, onDemo, onDemoResults }) {
           <BalanceChart computed={dem.res.computed} n={dem.n} compact />
         </div>
       </section>
-      <nav style={{ display: "flex", flexWrap: "wrap", gap: "6px 22px", borderTop: `1px solid ${line}`, borderBottom: `1px solid ${line}`, padding: "12px 0", margin: "0 0 24px" }}>
-        {links.map(([to, text]) => (
-          <button key={to} type="button" onClick={() => go(to)} data-tile={to} style={{ background: "none", border: "none", padding: "4px 0", cursor: "pointer", font: "inherit", fontWeight: 600, color: ink, borderBottom: `2px solid ${gold}` }}>{text}</button>
-        ))}
-      </nav>
-
       {plans.length > 0 && (
         <>
           <h2 style={h2}>{L("Recently saved", "Zuletzt gespeichert")}</h2>
@@ -506,8 +493,10 @@ export function Results({ current, go, onDemo, onPdf, pdfBusy, params, setParams
           <table style={{ borderCollapse: "collapse", fontSize: 13 }}>
             <tbody>
               <tr><td style={{ padding: "2px 8px", color: muted }}>t</td>{r.balance.map((_, i) => <td key={i} style={{ padding: "2px 8px", textAlign: "right", color: muted }}>{i}</td>)}</tr>
+              <tr><td style={{ padding: "2px 8px" }}>{t("Base payment")}</td>{r.balance.map((_, i) => <td key={i} style={{ padding: "2px 8px", textAlign: "right" }}>{fmt(Number(inputs.basePayments[i]) || 0)}</td>)}</tr>
               <tr><td style={{ padding: "2px 8px" }}>{t("Cash flow")}</td>{r.cashflows.map((v, i) => <td key={i} style={{ padding: "2px 8px", textAlign: "right" }}>{fmt(Number(v) || 0)}</td>)}</tr>
               <tr><td style={{ padding: "2px 8px" }}>{t("Withdrawal")}</td>{results.withdrawals.map((v, i) => <td key={i} style={{ padding: "2px 8px", textAlign: "right" }}>{fmt(Number(v) || 0)}</td>)}</tr>
+              <tr><td style={{ padding: "2px 8px" }}>{t("Interest")}</td>{r.balance.map((v, i) => <td key={i} style={{ padding: "2px 8px", textAlign: "right", color: muted }}>{fmt(i === 0 ? 0 : v - r.balance[i - 1] - (Number(inputs.basePayments[i]) || 0) - (Number(r.cashflows[i]) || 0) + (Number(results.withdrawals[i]) || 0))}</td>)}</tr>
               <tr><td style={{ padding: "2px 8px", fontWeight: 600 }}>{t("Balance")}</td>{r.balance.map((v, i) => <td key={i} style={{ padding: "2px 8px", textAlign: "right", color: v < 0 ? red : green, fontWeight: 600 }}>{fmt(v)}</td>)}</tr>
             </tbody>
           </table>

@@ -26,7 +26,6 @@ for (const [name, vp] of [["mobile", { viewport: { width: 390, height: 844 }, is
     console.log("== " + name);
     await page.goto(BASE + "/");
     await page.waitForSelector("text=Neue Berechnung starten");
-    ok(await page.locator("[data-tile]").count() === 6, "six function tiles");
     ok(/Guten (Morgen|Tag|Abend)/.test(await page.locator("h1:visible").first().innerText()), "greeting");
     await noOverflow(page, "home");
     await page.screenshot({ path: `${OUT}/${name}-home.png` });

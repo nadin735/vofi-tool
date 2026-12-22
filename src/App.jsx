@@ -82,7 +82,7 @@ export default function App() {
   ];
 
   return (
-    <div style={{ fontFamily: "Plex, system-ui, sans-serif", color: ink, maxWidth: 960, margin: "0 auto", padding: "0 16px 24px", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div style={{ fontFamily: "Plex, system-ui, sans-serif", color: ink, maxWidth: 960, margin: "0 auto", padding: "0 16px 24px", display: "flex", flexDirection: "column" }}>
       <header className="no-print" style={{ paddingTop: 12 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
           <button type="button" onClick={() => go("home")} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 18, fontWeight: 700, color: ink, minHeight: 44 }}>

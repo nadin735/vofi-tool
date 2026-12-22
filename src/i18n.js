@@ -134,5 +134,5 @@ export const t = (s) => (LANG === "de" ? DE[s] ?? s : s);
 export const tf = (s, vars = {}) => t(s).replace(/\{(\w+)\}/g, (_, k) => (vars[k] === undefined ? "" : String(vars[k])));
 
 export function fmt(x) {
-  return x.toLocaleString(LANG === "de" ? "de-DE" : "en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+  return x.toLocaleString(LANG === "de" ? "de-DE" : "en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 }) + "\u00a0€";
 }
