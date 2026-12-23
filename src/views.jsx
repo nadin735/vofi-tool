@@ -60,7 +60,7 @@ export function Home({ go, plans, current, onStart, onDemo, onDemoResults }) {
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 380px), 1fr))", gap: 28, alignItems: "center", padding: "18px 0 26px" }}>
         <div>
           <div style={{ ...label, color: gold, fontWeight: 600, marginBottom: 10 }}>{L("Complete Financial Plan", "Vollständiger Finanzplan")}</div>
-          <h1 style={{ fontSize: 40, lineHeight: 1.05, margin: "0 0 14px", fontWeight: 800 }}>{L("Which investment leaves you with the most money?", "Welche Investition lässt am Ende das meiste Geld übrig?")}</h1>
+          <h1 style={{ fontSize: 40, lineHeight: 1.05, margin: "0 0 14px", fontWeight: 800 }}>{L("Which investment is the best?", "Welche Investition ist die beste?")}</h1>
           <p style={{ margin: "0 0 20px", color: muted, lineHeight: 1.55, maxWidth: 440 }}>
             {L("Enter interest rates and cash flows. The VOFI shows the account balance for every option, year by year. Runs in your browser, nothing is uploaded.", "Zinsen und Zahlungen eingeben. Der VOFI zeigt den Kontostand jeder Option, Jahr für Jahr. Läuft in Ihrem Browser, nichts wird hochgeladen.")}
           </p>
